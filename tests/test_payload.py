@@ -6,6 +6,7 @@ from custom_components.peek_it_ha.payload import (
     build_notify_payload,
     build_save_template_payload,
     build_tts_payload,
+    sanitize_element,
 )
 
 
@@ -116,3 +117,72 @@ def test_save_template_payload_omits_name_and_honours_overwrite() -> None:
     assert "name" not in payload
     assert payload["overwrite"] is False
     assert payload["elements"] == []
+
+
+def test_sanitize_does_not_invent_size_nor_bgcolor() -> None:
+    """Absent stays absent: the app then picks a default fitting the widget.
+
+    A gauge sizes its number from its diameter and a bar gets a grey track,
+    but only when the payload carries no ``size`` / ``bgColor`` at all.
+    """
+    style = sanitize_element({"type": "gauge", "content": "72"})["style"]
+    assert "size" not in style
+    assert "bgColor" not in style
+
+    # Explicit values still win, types still forced.
+    style = sanitize_element({
+        "type": "gauge", "style": {"size": "34", "bgColor": "#00000000"},
+    })["style"]
+    assert style["size"] == 34
+    assert style["bgColor"] == "#00000000"
+
+
+def test_save_template_keeps_everything_the_designer_exports() -> None:
+    """Nothing the Designer puts in its JSON may be lost on the way to the TV."""
+    button = {
+        "type": "button", "content": "Lights", "icon": "mdi:lightbulb",
+        "action": "lights", "focusable": True, "directFocus": True,
+        "service": "light.toggle", "entity_id": "light.salon",
+        "service_data": {"brightness": 128},
+        "style": {
+            "gradientColors": ["#0F62FE", "#8A3FFC"], "gradientType": "linear",
+            "gradientAngle": 90, "radiusTL": 12, "radiusTR": 0,
+            "radiusBR": 12, "radiusBL": -1, "scaleX": 1.2, "scaleY": 0.8,
+            "animation": "pulse", "animationEasing": "ease_in",
+            "animationLoop": False, "angle": 45,
+        },
+    }
+    gauge = {
+        "type": "gauge", "content": "{{battery}}",
+        "style": {"gaugeShape": "arc", "gaugeShowValue": False},
+    }
+    bar = {"type": "bar", "content": "64", "style": {"barOrientation": "vertical"}}
+    hidden = {"type": "text", "content": "Draft", "disabled": True, "style": {}}
+    confetti = {"type": "confetti", "preset": "parade", "colors": ["#FCE18A"]}
+    sources = [button, gauge, bar, hidden, confetti]
+
+    saved = build_save_template_payload(
+        {"template_id": "t1", "elements": sources}
+    )["elements"]
+
+    for source, element in zip(sources, saved, strict=True):
+        for key, value in source.items():
+            if key != "style":
+                assert element[key] == value, key
+        for key, value in source.get("style", {}).items():
+            assert element["style"][key] == value, key
+
+
+def test_sanitize_treats_null_as_absent() -> None:
+    """A YAML key left empty falls back to the default, not to ``"None"``."""
+    element = sanitize_element({
+        "type": "gauge", "content": None, "icon": None,
+        "style": {"size": None, "color": None, "gaugeShape": None},
+    })
+    assert element["content"] == ""
+    assert "icon" not in element
+    assert element["style"]["color"] == "#FFFFFF"
+    assert "size" not in element["style"]
+    assert "gaugeShape" not in element["style"]
+
+    assert sanitize_element({"type": "box", "style": None})["style"]["width"] == 10.0

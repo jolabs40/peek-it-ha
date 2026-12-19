@@ -27,7 +27,6 @@ def build_notify_payload(
 
     ``sanitize`` fait passer chaque élément par :func:`sanitize_element`
     (utilisé par l'entité notify ; le service transmet les éléments bruts).
-    Les deux comportements historiques sont préservés à l'identique.
     """
     payload: dict[str, Any] = {
         "action": str(data.get("action", "DISPLAY")),
@@ -241,20 +240,30 @@ def build_tts_payload(
 
 
 def sanitize_element(el: dict) -> dict:
-    """Force les types pour le protocole strict (Java) de l'app Android."""
-    s = el.get("style", {})
+    """Force les types pour le protocole strict (Java) de l'app Android.
+
+    Seuls les champs nommés ici sont retypés. Les autres (``icon``,
+    ``disabled``, ``service`` d'un bouton, dégradé, forme d'une jauge…) sont
+    transmis tels quels : l'app est l'autorité du contrat, et un champ qu'elle
+    connaît ne doit pas se perdre en route. Une valeur nulle vaut une absence.
+
+    ``size`` et ``bgColor`` absents restent absents : l'app choisit alors selon
+    le widget (nombre d'une jauge réglé sur son diamètre, piste grise d'une
+    barre), ce qu'une valeur par défaut ajoutée ici masquerait.
+    """
+    el = {k: v for k, v in el.items() if v is not None}
+    s = {k: v for k, v in (el.get("style") or {}).items() if v is not None}
 
     clean_style = {
+        **s,
         "left": float(s.get("left", 0)),
         "top": float(s.get("top", 0)),
         "width": float(s.get("width", 10)),
         "height": float(s.get("height", 10)),
         "opacity": float(s.get("opacity", 1.0)),
-        "size": int(s.get("size", 20)),
         "radius": int(s.get("radius", 0)),
         "borderWidth": int(s.get("borderWidth", 0)),
         "color": str(s.get("color", "#FFFFFF")),
-        "bgColor": str(s.get("bgColor", "#00000000")),
         "borderColor": str(s.get("borderColor", "#00000000")),
         "font": str(s.get("font", "Roboto")),
         "weight": str(s.get("weight", "normal")),
@@ -264,6 +273,10 @@ def sanitize_element(el: dict) -> dict:
     }
 
     # Propriétés de style optionnelles (incluses seulement si présentes)
+    if "size" in s:
+        clean_style["size"] = int(s["size"])
+    if "bgColor" in s:
+        clean_style["bgColor"] = str(s["bgColor"])
     for key in ("shadowColor", "shadowOpacity", "shadowBlur",
                 "shadowOffsetX", "shadowOffsetY"):
         if key in s:
@@ -274,12 +287,13 @@ def sanitize_element(el: dict) -> dict:
         clean_style["animation"] = str(s["animation"])
     if "animationSpeed" in s:
         clean_style["animationSpeed"] = float(s["animationSpeed"])
-    if "rotation" in s:
-        clean_style["rotation"] = float(s["rotation"])
+    if "angle" in s:
+        clean_style["angle"] = float(s["angle"])
     if "fit" in s:
         clean_style["fit"] = str(s["fit"])
 
     result = {
+        **el,
         "type": str(el.get("type", "box")),
         "content": str(el.get("content", "")),
         "action": str(el.get("action", "")),

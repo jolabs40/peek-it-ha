@@ -515,6 +515,8 @@ Het type wordt geïnterpreteerd door de app. **Elk niet-herkend type (`text`, `m
 | `webview` | Ingebedde webpagina | URL |
 | `svg` | Vectorafbeelding | URL of pad |
 | `line` / `arrow` | Lijn / pijl | — |
+| `bar` | Voortgangsbalk; `style.barOrientation`: `horizontal` (standaard) of `vertical` | Getal van 0 tot 100 |
+| `gauge` | Ronde meter; `style.gaugeShape`: `ring` (standaard) of `arc`; `style.gaugeShowValue: false` verbergt de waarde | Getal van 0 tot 100 |
 | `confetti` | Confetti-animatie op volledig scherm | — |
 | `menu` | Interactief D-pad-menu | JSON MenuConfig |
 
@@ -524,7 +526,7 @@ Het type wordt geïnterpreteerd door de app. **Elk niet-herkend type (`text`, `m
 <details>
 <summary><b>Stijl- en interactie-eigenschappen</b></summary>
 
-**Stijl**: `left`, `top`, `width`, `height` (in % van het scherm, 0-100) · `color` · `bgColor` (hex met alpha) · `size` · `font` · `weight` (`normal`/`bold`) · `align` (`left`/`center`/`right`) · `opacity` · `radius` · `borderWidth` · `borderColor` · `rotation` · `focusColor` · `focusBgColor`.
+**Stijl**: `left`, `top`, `width`, `height` (in % van het scherm, 0-100) · `color` · `bgColor` (hex met alpha) · `size` · `font` · `weight` (`normal`/`bold`) · `align` (`left`/`center`/`right`) · `opacity` · `radius` · `borderWidth` · `borderColor` · `angle` · `focusColor` · `focusBgColor`.
 
 **Interactie (knoppen)**: `focusable` (krijgt de focus van de afstandsbediening) · `directFocus` (focus bij weergave) · `action` (`CLOSE` of aangepaste ID voor de webhook) · `paramKey` (koppelt de inhoud aan een templateparameter) · `actionParamKey` (koppelt de actie aan een parameter).
 </details>

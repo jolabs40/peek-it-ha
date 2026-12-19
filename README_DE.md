@@ -515,6 +515,8 @@ Der Typ wird von der App interpretiert. **Jeder nicht erkannte Typ (`text`, `mes
 | `webview` | Eingebettete Webseite | URL |
 | `svg` | Vektorbild | URL oder Pfad |
 | `line` / `arrow` | Linie / Pfeil | — |
+| `bar` | Fortschrittsbalken; `style.barOrientation`: `horizontal` (Standard) oder `vertical` | Zahl von 0 bis 100 |
+| `gauge` | Kreisanzeige; `style.gaugeShape`: `ring` (Standard) oder `arc`; `style.gaugeShowValue: false` blendet den Wert aus | Zahl von 0 bis 100 |
 | `confetti` | Konfetti-Animation über den gesamten Bildschirm | — |
 | `menu` | Interaktives D-Pad-Menü | JSON MenuConfig |
 
@@ -524,7 +526,7 @@ Der Typ wird von der App interpretiert. **Jeder nicht erkannte Typ (`text`, `mes
 <details>
 <summary><b>Stil- und Interaktionseigenschaften</b></summary>
 
-**Stil**: `left`, `top`, `width`, `height` (in % des Bildschirms, 0-100) · `color` · `bgColor` (hex mit Alpha) · `size` · `font` · `weight` (`normal`/`bold`) · `align` (`left`/`center`/`right`) · `opacity` · `radius` · `borderWidth` · `borderColor` · `rotation` · `focusColor` · `focusBgColor`.
+**Stil**: `left`, `top`, `width`, `height` (in % des Bildschirms, 0-100) · `color` · `bgColor` (hex mit Alpha) · `size` · `font` · `weight` (`normal`/`bold`) · `align` (`left`/`center`/`right`) · `opacity` · `radius` · `borderWidth` · `borderColor` · `angle` · `focusColor` · `focusBgColor`.
 
 **Interaktion (Tasten)**: `focusable` (erhält den Fernbedienungsfokus) · `directFocus` (Fokus bei der Anzeige) · `action` (`CLOSE` oder benutzerdefinierte ID für den Webhook) · `paramKey` (verknüpft den Inhalt mit einem Template-Parameter) · `actionParamKey` (verknüpft die Aktion mit einem Parameter).
 </details>

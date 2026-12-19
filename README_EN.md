@@ -515,6 +515,8 @@ The type is interpreted by the app. **Any unrecognized type (`text`, `message`, 
 | `webview` | Embedded web page | URL |
 | `svg` | Vector image | URL or path |
 | `line` / `arrow` | Line / arrow | — |
+| `bar` | Progress bar; `style.barOrientation`: `horizontal` (default) or `vertical` | Number from 0 to 100 |
+| `gauge` | Circular gauge; `style.gaugeShape`: `ring` (default) or `arc`; `style.gaugeShowValue: false` hides the value | Number from 0 to 100 |
 | `confetti` | Full-screen confetti animation | — |
 | `menu` | Interactive D-pad menu | MenuConfig JSON |
 
@@ -524,7 +526,7 @@ The type is interpreted by the app. **Any unrecognized type (`text`, `message`, 
 <details>
 <summary><b>Style and interaction properties</b></summary>
 
-**Style**: `left`, `top`, `width`, `height` (in % of the screen, 0-100) · `color` · `bgColor` (hex with alpha) · `size` · `font` · `weight` (`normal`/`bold`) · `align` (`left`/`center`/`right`) · `opacity` · `radius` · `borderWidth` · `borderColor` · `rotation` · `focusColor` · `focusBgColor`.
+**Style**: `left`, `top`, `width`, `height` (in % of the screen, 0-100) · `color` · `bgColor` (hex with alpha) · `size` · `font` · `weight` (`normal`/`bold`) · `align` (`left`/`center`/`right`) · `opacity` · `radius` · `borderWidth` · `borderColor` · `angle` · `focusColor` · `focusBgColor`.
 
 **Interaction (buttons)**: `focusable` (receives remote focus) · `directFocus` (focus on display) · `action` (`CLOSE` or a custom ID for the webhook) · `paramKey` (binds the content to a template parameter) · `actionParamKey` (binds the action to a parameter).
 </details>

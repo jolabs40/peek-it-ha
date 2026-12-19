@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.1] — 2026-12-19
+
+### Fixed
+
+- **`save_template` ne perd plus rien** : `sanitize_element` ne gardait qu'une
+  liste fixe de propriétés. Un modèle copié du Designer perdait en route l'icône
+  d'un texte, le service HA d'un bouton (`service`, `entity_id`,
+  `service_data`), `disabled` (un élément désactivé réapparaissait), les
+  réglages des confettis et, côté style, `angle`, les dégradés, les coins
+  individuels, l'échelle, `animationEasing`, `animationLoop`, la forme d'une
+  jauge et le sens d'une barre. Les types connus restent forcés, tout autre
+  champ est transmis tel quel.
+- **`size` et `bgColor` absents restent absents** au lieu de valoir `20` et
+  `#00000000` : l'app choisit alors selon le widget (nombre d'une jauge réglé
+  sur son diamètre, piste grise d'une barre). Rien ne change pour les autres
+  widgets, ni avec une version plus ancienne de l'app, dont ce sont déjà les
+  valeurs par défaut.
+- Une clé YAML laissée vide (`color:`) vaut une absence, au lieu de partir sous
+  la forme `"None"` ou de faire échouer le service.
+- README (6 langues) : la rotation d'un élément s'écrit `angle`. `rotation`,
+  documenté jusqu'ici, n'a jamais été lu par l'app. Les types `bar` et `gauge`
+  sont ajoutés au tableau des widgets.
+
+Le service `notify` n'est pas concerné : il transmet déjà les éléments bruts.
+
+### Tests
+
+- 3 tests ajoutés (54 verts), dont un export du Designer vérifié champ par
+  champ. Contrôlé aussi sur une vraie TV : même carte enregistrée par
+  `save_template` avant et après la correction.
+
 ## [1.7.0] — 2026-06-10
 
 ### Changed
